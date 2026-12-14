@@ -516,6 +516,19 @@ cada proceso dispone de un quantum determinado. Cuando `P1` consume su quantum, 
 
 El proceso se repite hasta que todos los procesos terminan.
 
+Cuando la finalización del quantum de un proceso que todavía no ha terminado coincide con la llegada de un nuevo proceso al sistema, existen dos posibles criterios para determinar el orden de incorporación a la cola de procesos preparados:
+
+- Dar preferencia al proceso que acaba de llegar al sistema.
+- Dar preferencia al proceso que acaba de agotar su quantum y abandona la CPU.
+
+Ambos criterios son válidos, ya que el algoritmo Round Robin no establece un criterio único para resolver esta situación.
+
+**En los ejercicios de este módulo se dará preferencia al proceso que acaba de llegar al sistema**, de forma que este se incorporará al final de la cola de procesos preparados antes que el proceso que acaba de agotar su quantum.
+
+Por ejemplo, si `P1` agota su quantum sin haber terminado, `P2` y `P3` se encuentran en la cola de procesos preparados y, en ese mismo instante, llega un nuevo proceso `P4`, la cola quedará ordenada de la siguiente manera, antes de asignar nuevamente la CPU:
+
+`P2 → P3 → P4 → P1`
+
 El valor del quantum es importante. Si es demasiado grande, el funcionamiento se aproxima al algoritmo FIFO. Si es demasiado pequeño, se producen demasiados cambios de proceso, lo que puede reducir el rendimiento del sistema.
 
 Round Robin es especialmente adecuado para sistemas interactivos y de tiempo compartido, ya que permite repartir el procesador de forma relativamente equitativa entre los distintos procesos.
