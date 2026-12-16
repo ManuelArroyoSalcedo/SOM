@@ -545,45 +545,18 @@ Round Robin es especialmente adecuado para sistemas interactivos y de tiempo com
 
 En todos estos casos, los procesos se encuentran en la **cola de procesos preparados**, y el algoritmo de planificación determina cuál de ellos será el siguiente en utilizar la CPU.
 
-
-
 #### 3.1.4.2. Gestión de memoria
 
-La **gestión de memoria** es una de las funciones más importantes del sistema operativo. Su objetivo principal es administrar el uso de la **memoria principal (RAM)** para permitir que los procesos puedan ejecutarse sin interferirse entre sí y aprovechar de forma eficiente la memoria disponible.
+La **gestión de memoria** es una de las funciones más importantes del sistema operativo. Su objetivo principal es administrar el uso de la **memoria principal (RAM)** para permitir que los procesos puedan ejecutarse sin interferir entre sí y aprovechar de forma eficiente la memoria disponible.
 
 Para conseguirlo, el sistema operativo se encarga de realizar diferentes tareas:
 
-- Asignar memoria a los procesos que se encuentran en ejecución.
+- Asignar y liberar memoria a los procesos.
 - Controlar qué zonas de memoria están ocupadas y cuáles se encuentran libres.
 - Proteger la memoria utilizada por el sistema operativo y por cada uno de los procesos.
 - Optimizar el aprovechamiento de la memoria disponible.
 
-La forma de gestionar la memoria depende, entre otros factores, de si el sistema permite ejecutar un único proceso o varios procesos de forma simultánea.
-
-##### Monoprogramación
-
-En los sistemas de **monoprogramación** o sistemas monotarea solo puede ejecutarse un proceso cada vez. Cuando dicho proceso termina, puede comenzar la ejecución del siguiente.
-
-En estos sistemas, la memoria principal se divide básicamente en dos zonas:
-
-- Una zona reservada para el sistema operativo, que permanece cargado en memoria.
-- Una zona destinada al proceso que se encuentra en ejecución.
-
-La gestión de memoria en estos sistemas es relativamente sencilla, ya que únicamente existe un proceso de usuario en memoria y, por tanto, no es necesario repartirla entre varios procesos.
-
-##### Multiprogramación
-
-En los sistemas de **multiprogramación** o sistemas multitarea pueden encontrarse varios procesos en memoria al mismo tiempo.
-
-Para hacerlo posible, la memoria disponible se reparte entre los diferentes procesos, asignando a cada uno de ellos una determinada zona.
-
-En este tipo de sistemas, el sistema operativo debe garantizar que:
-
-- Cada proceso trabaje dentro del espacio de memoria que tiene asignado.
-- El propio sistema operativo disponga de una zona de memoria protegida.
-- Los procesos puedan compartir determinadas zonas de memoria de forma controlada cuando sea necesario.
-
-La multiprogramación hace que la gestión de memoria sea considerablemente más compleja, ya que el sistema operativo debe controlar continuamente qué memoria utiliza cada proceso y qué espacio se encuentra disponible.
+En los sistemas operativos monotarea, la gestión de memoria es relativamente sencilla, ya que solo es necesario asignar memoria al sistema operativo y a un único programa de usuario. Sin embargo, en los sistemas operativos multitarea, la memoria debe repartirse entre los diferentes procesos, garantizando que estos puedan trabajar sin interferir entre sí.
 
 ##### Funciones básicas de la gestión de memoria
 
@@ -591,19 +564,19 @@ Además de asignar memoria a los procesos, el sistema operativo debe realizar ot
 
 ###### Protección
 
-La **protección de memoria** tiene como finalidad impedir que un proceso pueda acceder a una zona de memoria perteneciente a otro proceso o al propio sistema operativo.
+La **protección de memoria** tiene como finalidad impedir que un proceso acceda sin autorización a una zona de memoria perteneciente a otro proceso o al propio sistema operativo.
 
-Cada proceso debe trabajar dentro del espacio que tiene asignado. Si un programa pudiera modificar libremente la memoria utilizada por otros procesos, podría provocar errores, pérdida de información o incluso el bloqueo del sistema.
+Si un programa pudiera modificar libremente la memoria utilizada por otros procesos, podría provocar errores, pérdida de información o incluso el bloqueo del sistema.
 
-Una de las técnicas utilizadas para controlar estos accesos consiste en emplear **registros base y registros límite**, que permiten determinar las direcciones de memoria que puede utilizar cada proceso.
+Una de las técnicas utilizadas en los sistemas de asignación contigua consiste en emplear **registros base y registros límite**, que permiten determinar el rango de direcciones de memoria que puede utilizar cada proceso.
 
 ###### Reubicación
 
 Un proceso no tiene que ocupar siempre la misma posición dentro de la memoria principal.
 
-Cuando un proceso se retira temporalmente de la memoria y posteriormente vuelve a cargarse, el espacio que ocupaba anteriormente puede haber sido utilizado por otro proceso. En ese caso, el sistema operativo puede cargarlo en otra zona que se encuentre disponible.
+Cuando un proceso se retira temporalmente de la memoria y posteriormente vuelve a cargarse, el espacio que ocupaba anteriormente puede haber sido utilizado por otro proceso. En ese caso, el sistema operativo puede cargarlo en otra zona disponible.
 
-La **reubicación** permite, por tanto, que un proceso pueda ejecutarse aunque sea cargado en una posición de memoria diferente.
+La **reubicación** permite que un proceso pueda ejecutarse aunque sea cargado en una posición de memoria diferente, mediante los mecanismos de traducción o ajuste de direcciones correspondientes.
 
 ###### Compartición
 
@@ -613,69 +586,31 @@ La **compartición de memoria** permite que varios procesos accedan de forma con
 
 Esta técnica debe combinarse con mecanismos de protección que garanticen que los procesos únicamente puedan acceder a las zonas compartidas para las que disponen de autorización.
 
-##### Técnicas de gestión y asignación de memoria
+##### Particionamiento de memoria
 
-Para repartir la memoria disponible entre los diferentes procesos, los sistemas operativos pueden utilizar distintas técnicas. Entre las más importantes se encuentran el particionamiento, la paginación, la segmentación, el intercambio y la memoria virtual.
+El **particionamiento de memoria** consiste en dividir la memoria principal en diferentes zonas o particiones que pueden asignarse a los procesos. En los modelos de particionamiento estudiados a continuación, cada proceso ocupa una zona contigua de memoria.
 
-###### Particionamiento
+Dependiendo de la forma en que se realice esta división, podemos distinguir entre particionamiento fijo y particionamiento dinámico.
 
-El **particionamiento de memoria** consiste en dividir la memoria principal en diferentes zonas o particiones que pueden asignarse a los procesos.
+###### Particionamiento fijo
 
-Dependiendo de la forma en la que se realice esta división pueden utilizarse diferentes técnicas.
+En el **particionamiento fijo**, la memoria disponible para los procesos se divide previamente en un número determinado de particiones de tamaño fijo. Estas particiones pueden tener el mismo tamaño o tamaños diferentes.
 
-###### Paginación
+Cada partición puede albergar un proceso. Para que un proceso pueda cargarse en memoria, debe existir una partición libre cuyo tamaño sea suficiente.
 
-En la **paginación**, la memoria principal se divide en bloques de tamaño fijo denominados **marcos de página**.
+Por ejemplo, si se asigna a un proceso de 70 KB una partición de 100 KB, los 30 KB restantes de esa partición no pueden asignarse a otro proceso.
 
-Los procesos también se dividen en bloques del mismo tamaño, denominados **páginas**. Las diferentes páginas de un proceso pueden cargarse en los marcos de página que se encuentren disponibles.
+Este sistema es sencillo de gestionar, pero puede provocar un desaprovechamiento de la memoria y limita el número de procesos que pueden permanecer cargados simultáneamente.
 
-Esta técnica facilita la gestión y asignación de memoria, aunque puede provocar que una parte del último marco asignado a un proceso quede sin utilizar.
+###### Particionamiento dinámico
 
-###### Segmentación
+En el **particionamiento dinámico** o de particiones variables, las particiones se crean a medida que los procesos necesitan cargarse en memoria, adaptando su tamaño a las necesidades de cada proceso.
 
-En la **segmentación**, la memoria se divide utilizando bloques de tamaño variable denominados **segmentos**.
+Por ejemplo, a un proceso de 70 KB se le asigna una partición de 70 KB, en el modelo teórico de asignación exacta.
 
-El tamaño de estos segmentos puede adaptarse a las necesidades de los procesos, lo que permite aprovechar mejor determinados espacios de memoria.
+Cuando un proceso termina y libera la memoria que ocupaba, queda un espacio libre que puede utilizarse para cargar otro proceso. A medida que los procesos entran y salen de la memoria, pueden aparecer espacios libres de diferentes tamaños separados entre sí.
 
-Sin embargo, a medida que los procesos entran y salen de la memoria pueden aparecer pequeños espacios libres distribuidos entre las zonas ocupadas.
-
-###### Intercambio
-
-El **intercambio** o *swapping* permite trasladar temporalmente un proceso desde la memoria principal hasta la memoria secundaria.
-
-Por ejemplo, cuando un proceso queda suspendido porque está esperando un recurso o porque debe dejar el procesador a otro proceso, el sistema operativo puede retirar temporalmente dicho proceso de la memoria RAM y almacenarlo en el disco.
-
-De esta forma, el espacio que ocupaba queda disponible y puede ser utilizado por otro proceso.
-
-Cuando el proceso debe continuar su ejecución, el sistema operativo vuelve a cargarlo en la memoria principal. No es necesario que vuelva a ocupar exactamente la misma zona de memoria que utilizaba anteriormente.
-
-##### Memoria virtual
-
-La **memoria virtual** es una técnica que permite ejecutar programas sin necesidad de que todo su contenido se encuentre simultáneamente cargado en la memoria RAM.
-
-El sistema operativo mantiene en la memoria principal únicamente las partes del proceso que se necesitan en cada momento, mientras que el resto permanece almacenado en el disco.
-
-De esta forma, es posible ejecutar varios procesos que requieren una gran cantidad de memoria e incluso programas cuyo tamaño supera la cantidad de memoria RAM físicamente instalada en el equipo.
-
-La memoria virtual crea para cada proceso la impresión de disponer de un espacio de memoria mucho mayor que la memoria física realmente disponible.
-
-Para conseguirlo, cada proceso utiliza un **espacio de direcciones virtuales** que el sistema operativo relaciona con la memoria física mediante estructuras como las **tablas de páginas**.
-
-Cuando un proceso necesita acceder a una página que no se encuentra cargada en la memoria principal, se produce un **fallo de página** (*page fault*).
-
-En ese momento, el sistema operativo localiza la página correspondiente en el almacenamiento secundario y la carga en memoria. Si no existe suficiente espacio libre, puede ser necesario retirar previamente otra página de la memoria RAM.
-
-La zona del almacenamiento secundario utilizada para estas operaciones recibe el nombre de **archivo de intercambio** o **zona de intercambio** (*swap*).
-
-En Windows, el archivo utilizado para la memoria virtual suele denominarse `pagefile.sys`. En GNU/Linux puede utilizarse una **partición swap** o un **archivo swap**.
-
-La utilización de memoria virtual presenta importantes ventajas:
-
-- Permite ejecutar programas de mayor tamaño que la memoria RAM disponible.
-- Facilita que numerosos procesos puedan mantenerse en ejecución.
-- Ayuda a mantener separados los espacios de memoria correspondientes a los diferentes procesos.
-
-Sin embargo, también presenta un inconveniente importante: el acceso a los dispositivos de almacenamiento es mucho más lento que el acceso a la memoria RAM. Por este motivo, si el sistema necesita utilizar continuamente el área de intercambio, su rendimiento puede disminuir considerablemente.
+Este sistema aprovecha mejor el espacio dentro de las particiones, pero presenta otros problemas relacionados con la distribución de los espacios libres.
 
 ##### Fragmentación de la memoria
 
@@ -685,11 +620,19 @@ Existen dos tipos principales de fragmentación: interna y externa.
 
 ###### Fragmentación interna
 
-La **fragmentación interna** se produce cuando se asigna a un proceso un bloque de memoria de tamaño fijo y este no lo utiliza completamente.
+La **fragmentación interna** se produce cuando se asigna a un proceso un bloque de memoria mayor del que realmente necesita.
 
 El espacio que queda libre dentro del bloque asignado no puede ser aprovechado por otro proceso y, por tanto, queda desperdiciado.
 
-Este tipo de fragmentación puede aparecer en sistemas que utilizan bloques de tamaño fijo, como ocurre con la paginación.
+Por ejemplo, si un proceso necesita 70 KB y se le asigna una partición de 100 KB:
+
+| Tamaño de la partición | Memoria utilizada | Memoria desperdiciada |
+| ---------------------- | ----------------- | --------------------- |
+| 100 KB                 | 70 KB             | 30 KB                 |
+
+Los 30 KB sobrantes constituyen fragmentación interna.
+
+Este problema puede aparecer en el particionamiento fijo y en otras técnicas que utilizan bloques de tamaño fijo, como la paginación.
 
 ###### Fragmentación externa
 
@@ -697,13 +640,116 @@ La **fragmentación externa** aparece cuando existen diferentes espacios libres 
 
 Puede ocurrir que la cantidad total de memoria libre sea suficiente para cargar un proceso, pero que no exista un único espacio contiguo suficientemente grande para alojarlo.
 
-Este problema puede producirse cuando se utilizan bloques de memoria de tamaño variable, como sucede con la segmentación.
+Por ejemplo, supongamos que la memoria disponible para los procesos se encuentra distribuida de la siguiente forma:
+
+| P1    | Libre | P2    | Libre | P3    | Libre |
+| ----- | ----- | ----- | ----- | ----- | ----- |
+| 20 KB | 15 KB | 20 KB | 10 KB | 20 KB | 15 KB |
+
+En total existen 40 KB libres, pero el mayor espacio libre contiguo es de 15 KB. Por tanto, no es posible cargar un proceso que necesite una partición contigua de 30 KB.
+
+Este problema puede producirse en el particionamiento dinámico y en otras técnicas que utilizan bloques de tamaño variable, como la segmentación clásica.
+
+##### Compactación de memoria
+
+La **compactación de memoria** es una técnica que permite reducir o eliminar la fragmentación externa desplazando los procesos dentro de la memoria principal para agrupar los espacios libres en una única zona contigua.
+
+Si aplicamos la compactación al ejemplo anterior, la distribución de la memoria podría quedar de la siguiente forma:
+
+| P1    | P2    | P3    | Libre |
+| ----- | ----- | ----- | ----- |
+| 20 KB | 20 KB | 20 KB | 40 KB |
+
+La cantidad total de memoria libre sigue siendo de 40 KB, pero ahora se encuentra agrupada en una única zona. Por tanto, ya es posible cargar el proceso que necesita 30 KB contiguos.
+
+Para realizar la compactación, el sistema debe disponer de mecanismos de **reubicación** que permitan desplazar los procesos y ajustar la traducción de sus direcciones de memoria.
+
+La compactación puede resultar costosa, ya que requiere trasladar información dentro de la memoria principal. Además, solo permite solucionar la fragmentación externa, no la interna.
+
+##### Otras técnicas de gestión y asignación de memoria
+
+Además del particionamiento, los sistemas operativos pueden utilizar otras técnicas para gestionar la memoria, entre las que destacan la paginación, la segmentación y el intercambio.
+
+###### Paginación
+
+En la **paginación**, la memoria principal se divide en bloques de tamaño fijo denominados **marcos de página**.
+
+El espacio de direcciones de cada proceso también se divide en bloques del mismo tamaño, denominados **páginas**. Las páginas de un proceso pueden cargarse en los marcos que se encuentren disponibles, sin necesidad de ocupar posiciones contiguas en la memoria física.
+
+Por ejemplo, si el tamaño de página es de 4 KB, un proceso de 10 KB necesita tres páginas, que pueden almacenarse en tres marcos diferentes de la memoria principal.
+
+El sistema operativo utiliza una **tabla de páginas** para relacionar las páginas del proceso con los marcos de memoria física correspondientes.
+
+La paginación elimina la fragmentación externa en la asignación de marcos de página. Sin embargo, puede producir fragmentación interna, ya que la última página de un área de memoria puede no estar completamente ocupada. En el ejemplo anterior quedarían 2 KB sin utilizar.
+
+###### Segmentación
+
+En la **segmentación**, el espacio de direcciones de un proceso se divide en bloques de tamaño variable denominados **segmentos**, que corresponden a divisiones lógicas del programa, como el código, los datos o la pila.
+
+En la segmentación clásica, cada segmento ocupa una zona contigua de memoria física, pero los distintos segmentos de un mismo proceso no tienen por qué estar juntos.
+
+El sistema operativo utiliza una **tabla de segmentos** para controlar la ubicación y el tamaño de cada segmento.
+
+Esta técnica facilita la organización lógica, la protección y la compartición de determinadas partes de un programa. Sin embargo, como los segmentos tienen tamaños diferentes, puede producirse fragmentación externa.
+
+###### Comparación de las técnicas de asignación de memoria
+
+| Técnica                   | Tamaño de los bloques | Fragmentación interna | Fragmentación externa |
+| ------------------------- | --------------------- | --------------------- | --------------------- |
+| Particionamiento fijo     | Fijo                  | Sí                    | No                    |
+| Particionamiento dinámico | Variable              | No*                   | Sí                    |
+| Paginación                | Fijo                  | Sí                    | No                    |
+| Segmentación clásica      | Variable              | No*                   | Sí                    |
+
+\* En el modelo teórico en el que los bloques de tamaño variable se ajustan exactamente al espacio solicitado.
+
+###### Intercambio
+
+El **intercambio** o *swapping* es una técnica que, en su forma clásica, permite trasladar temporalmente un proceso desde la memoria principal hasta la memoria secundaria.
+
+Por ejemplo, cuando un proceso queda suspendido y es necesario liberar memoria RAM, el sistema operativo puede retirar temporalmente dicho proceso de la memoria principal y almacenarlo en el dispositivo de almacenamiento.
+
+De esta forma, el espacio que ocupaba queda disponible y puede ser utilizado por otro proceso.
+
+Cuando el proceso debe continuar su ejecución, el sistema operativo vuelve a cargarlo en la memoria principal. No es necesario que vuelva a ocupar exactamente la misma zona de memoria que utilizaba anteriormente.
+
+En los sistemas operativos actuales, el intercambio suele realizarse sobre páginas individuales en lugar de trasladar necesariamente procesos completos.
+
+##### Memoria virtual
+
+La **memoria virtual** es una técnica que proporciona a cada proceso un espacio de direcciones virtuales independiente del espacio de direcciones de la memoria física.
+
+Una de sus principales ventajas es que permite ejecutar programas sin necesidad de que todo su contenido se encuentre simultáneamente cargado en la memoria RAM.
+
+En los sistemas que utilizan paginación bajo demanda, el sistema operativo mantiene en memoria principal las páginas que se necesitan en cada momento. Otras páginas pueden encontrarse en el almacenamiento secundario o cargarse cuando sean necesarias.
+
+De esta forma, es posible ejecutar varios procesos que requieren una gran cantidad de memoria e incluso programas cuyo tamaño supera la cantidad de memoria RAM físicamente instalada en el equipo, siempre que existan recursos suficientes.
+
+Cada proceso utiliza un **espacio de direcciones virtuales** que se relaciona con la memoria física mediante mecanismos de traducción de direcciones y estructuras como las **tablas de páginas**.
+
+Cuando un proceso necesita acceder a una página válida que no se encuentra cargada en la memoria principal, se produce un **fallo de página** (*page fault*).
+
+El sistema operativo se encarga de obtener o preparar la página correspondiente y cargarla en memoria. Si no existen marcos libres, puede ser necesario retirar previamente otra página de la memoria RAM. Una vez disponible la página, el proceso puede continuar su ejecución.
+
+Para almacenar temporalmente determinadas páginas retiradas de la memoria RAM, el sistema operativo puede utilizar un **archivo de intercambio** o una **zona de intercambio** (*swap*).
+
+En Windows, el archivo de paginación suele denominarse `pagefile.sys`. En GNU/Linux puede utilizarse una **partición swap** o un **archivo swap**.
+
+La utilización de memoria virtual presenta importantes ventajas:
+
+- Permite ejecutar programas cuyo tamaño supera la memoria RAM disponible.
+- Facilita que numerosos procesos puedan mantenerse activos.
+- Ayuda a mantener separados y protegidos los espacios de memoria correspondientes a los diferentes procesos.
+
+Sin embargo, el acceso a los dispositivos de almacenamiento es mucho más lento que el acceso a la memoria RAM. Por este motivo, si el sistema necesita trasladar continuamente páginas entre la memoria principal y el almacenamiento secundario, su rendimiento puede disminuir considerablemente.
 
 #### 3.1.4.3. Gestión de entrada/salida
 
-La **gestión de entrada/salida (E/S)** es la función del sistema operativo encargada de controlar la comunicación entre el procesador, la memoria y los diferentes dispositivos periféricos del ordenador, como el teclado, los dispositivos de almacenamiento, la impresora o la tarjeta de red.
+La **gestión de entrada/salida (E/S)** es la función del sistema operativo encargada de controlar y coordinar la comunicación entre los dispositivos periféricos del ordenador y sus componentes principales, fundamentalmente el procesador (CPU) y la memoria principal (RAM).
 
-Su objetivo principal es coordinar el intercambio de datos entre los dispositivos y la CPU de forma eficiente y segura.
+Entre estos dispositivos periféricos se encuentran el teclado, el ratón, el monitor, la impresora, los dispositivos de almacenamiento secundario y las tarjetas de red.
+
+Su objetivo principal es coordinar la transferencia de datos entre los dispositivos de entrada/salida, el procesador y la memoria principal de forma eficiente y segura.
 
 Los dispositivos de entrada y salida suelen trabajar a velocidades muy diferentes a las del procesador y la memoria principal. Por este motivo, el sistema operativo utiliza diferentes mecanismos para evitar que la CPU tenga que permanecer esperando continuamente a que los dispositivos terminen sus operaciones.
 
@@ -743,25 +789,25 @@ Entre las principales técnicas se encuentran el **caching**, el **buffering** y
 
 ###### Caching
 
-El **caching** consiste en almacenar temporalmente datos utilizados con frecuencia en una zona de memoria de acceso rápido denominada **caché**.
+El **caching** es una técnica que consiste en utilizar parte de la memoria principal (RAM) para almacenar temporalmente copias de datos obtenidos de dispositivos de entrada/salida. La zona de memoria utilizada para esta finalidad se denomina **caché**.
 
-De esta forma, si un dato vuelve a ser solicitado, puede obtenerse directamente desde la caché sin necesidad de acceder de nuevo a un dispositivo más lento.
+Cuando se solicita un dato, el sistema operativo comprueba si se encuentra almacenado en la caché. Si es así, lo obtiene directamente de la memoria RAM, evitando acceder de nuevo al dispositivo de entrada/salida. En caso contrario, obtiene el dato del dispositivo y puede almacenar una copia en la caché para posteriores accesos.
 
-Por ejemplo, cuando el sistema accede repetidamente a determinada información almacenada en un dispositivo de almacenamiento, puede mantener una copia temporal de esos datos en memoria para acelerar posteriores accesos.
+Por ejemplo, cuando el sistema accede repetidamente a determinada información almacenada en un disco, puede mantener una copia de esos datos en la memoria RAM para acelerar posteriores accesos.
 
-La principal ventaja del caching es que **reduce el número de accesos a dispositivos más lentos y acelera la obtención de datos utilizados frecuentemente**.
+La principal ventaja del caching es que **reduce el número de accesos a dispositivos más lentos y acelera la obtención de datos utilizados repetidamente**.
 
 ###### Buffering
 
-Un **búfer** es una zona temporal de memoria en la que se almacenan datos mientras se realiza una operación de entrada o salida.
+El **buffering** es una técnica que consiste en utilizar parte de la memoria principal (RAM) para almacenar temporalmente datos durante una operación de entrada/salida. La zona de memoria utilizada para esta finalidad se denomina **búfer** (*buffer*).
 
-El **buffering** permite compensar las diferencias de velocidad existentes entre dos dispositivos o entre un dispositivo y el procesador.
+El buffering permite compensar las diferencias de velocidad existentes entre dos dispositivos o entre un dispositivo y el procesador.
 
-Mientras un dispositivo produce o recibe datos, estos pueden almacenarse temporalmente en el búfer para que sean procesados posteriormente a una velocidad diferente.
+Mientras un dispositivo produce o recibe datos, estos pueden almacenarse temporalmente en el búfer para ser procesados o transferidos posteriormente a una velocidad diferente. Una vez utilizados, el espacio que ocupaban puede reutilizarse para almacenar nuevos datos.
 
 Por ejemplo, durante la reproducción de un vídeo por Internet, parte de los datos se almacenan previamente en un búfer. Si durante unos instantes disminuye la velocidad de la conexión, el reproductor puede continuar utilizando los datos que ya se encuentran almacenados.
 
-La principal ventaja del buffering es que **permite sincronizar dispositivos que trabajan a velocidades diferentes y reducir los tiempos de espera**.
+La principal ventaja del buffering es que **permite coordinar componentes que trabajan a velocidades diferentes y reducir los tiempos de espera**.
 
 ###### Spooling
 
@@ -777,23 +823,18 @@ La principal ventaja del spooling es que **permite que varios procesos utilicen 
 
 ##### Diferencia entre buffering y spooling
 
-Aunque tanto el buffering como el spooling utilizan almacenamiento temporal para mejorar las operaciones de entrada y salida, su finalidad es diferente.
+Aunque ambas técnicas utilizan almacenamiento temporal, su finalidad es diferente:
 
-En el **buffering**, los datos se almacenan temporalmente mientras se están transfiriendo y se van procesando a medida que llegan. Esto permite compensar las diferencias de velocidad entre los elementos que participan en la transferencia.
+- En el **buffering**, se almacenan temporalmente datos durante una operación de entrada/salida para compensar las diferencias de velocidad entre los componentes que intervienen en la transferencia.
+- En el **spooling**, se almacenan y organizan trabajos en una cola para que un dispositivo pueda procesarlos cuando esté disponible.
 
-Por ejemplo, durante la reproducción de un vídeo en Internet, los datos se descargan y almacenan temporalmente en un búfer mientras el reproductor los va utilizando.
+La siguiente tabla resume las principales diferencias entre las tres técnicas estudiadas:
 
-En el **spooling**, los trabajos se almacenan en una cola para que un dispositivo pueda procesarlos posteriormente, normalmente uno después de otro.
-
-Por ejemplo, cuando se envían varios documentos a una impresora, cada trabajo queda almacenado en la cola de impresión hasta que llega su turno.
-
-En resumen:
-
-| Técnica       | Función principal                                            | Almacenamiento temporal               | Ejemplo                             |
-| ------------- | ------------------------------------------------------------ | ------------------------------------- | ----------------------------------- |
-| **Caching**   | Mantiene datos utilizados frecuentemente para evitar accesos repetidos a dispositivos más lentos. | Memoria caché                         | Acceso repetido a datos almacenados |
-| **Buffering** | Almacena temporalmente datos mientras se realiza una transferencia. | Memoria RAM                           | Reproducción de audio o vídeo       |
-| **Spooling**  | Organiza trabajos en una cola para que un dispositivo los procese uno a uno. | Normalmente almacenamiento secundario | Cola de impresión                   |
+| Técnica       | Función principal                                            | Almacenamiento utilizado habitualmente | Ejemplo                                |
+| ------------- | ------------------------------------------------------------ | -------------------------------------- | -------------------------------------- |
+| **Caching**   | Evitar accesos repetidos a dispositivos más lentos.          | Memoria principal (RAM).               | Acceso repetido a datos de un disco.   |
+| **Buffering** | Compensar las diferencias de velocidad durante una transferencia de datos. | Memoria principal (RAM).               | Reproducción de un vídeo por Internet. |
+| **Spooling**  | Organizar trabajos pendientes de ser atendidos por un dispositivo. | Almacenamiento secundario (HDD o SSD). | Cola de impresión.                     |
 
 Estas técnicas permiten reducir los tiempos de espera y mejorar el rendimiento general de las operaciones de entrada y salida.
 
@@ -923,8 +964,6 @@ Cuando se enciende el ordenador, este firmware es el primer software que comienz
 - Iniciar el proceso que permitirá cargar el sistema operativo en memoria.
 
 Una vez iniciado el sistema operativo, este pasa a encargarse de gestionar los recursos del ordenador y de proporcionar el entorno en el que trabajan los usuarios y las aplicaciones.
-
-
 
 #### Resumen de la secuencia de arranque
 
