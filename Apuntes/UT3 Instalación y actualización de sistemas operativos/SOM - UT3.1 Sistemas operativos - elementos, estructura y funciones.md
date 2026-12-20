@@ -682,24 +682,32 @@ El sistema operativo utiliza una **tabla de páginas** para relacionar las pági
 
 La paginación elimina la fragmentación externa en la asignación de marcos de página. Sin embargo, puede producir fragmentación interna, ya que la última página de un área de memoria puede no estar completamente ocupada. En el ejemplo anterior quedarían 2 KB sin utilizar.
 
+A diferencia del sistema de particiones fijas, en el que cada proceso debe almacenarse completo en una única partición, la paginación permite dividir el espacio de direcciones de un proceso en bloques de tamaño fijo, denominados páginas, que pueden almacenarse en diferentes zonas de la memoria física.
+
 ###### Segmentación
 
-En la **segmentación**, el espacio de direcciones de un proceso se divide en bloques de tamaño variable denominados **segmentos**, que corresponden a divisiones lógicas del programa, como el código, los datos o la pila.
+En la **segmentación**, el espacio de direcciones de un proceso se divide en bloques de tamaño variable denominados **segmentos**, que corresponden a divisiones lógicas del programa.
 
-En la segmentación clásica, cada segmento ocupa una zona contigua de memoria física, pero los distintos segmentos de un mismo proceso no tienen por qué estar juntos.
+Estos segmentos pueden almacenarse en diferentes zonas de la memoria física, por lo que no es necesario disponer de un único bloque de memoria para almacenar todo el proceso.
 
 El sistema operativo utiliza una **tabla de segmentos** para controlar la ubicación y el tamaño de cada segmento.
 
 Esta técnica facilita la organización lógica, la protección y la compartición de determinadas partes de un programa. Sin embargo, como los segmentos tienen tamaños diferentes, puede producirse fragmentación externa.
 
+Al igual que el particionamiento dinámico, la segmentación utiliza bloques de tamaño variable. Sin embargo, mientras que en el particionamiento dinámico cada proceso ocupa una única partición, en la segmentación el espacio de direcciones de un proceso se divide en varios segmentos que pueden almacenarse en diferentes zonas de la memoria física.
+
 ###### Comparación de las técnicas de asignación de memoria
 
-| Técnica                   | Tamaño de los bloques | Fragmentación interna | Fragmentación externa |
-| ------------------------- | --------------------- | --------------------- | --------------------- |
-| Particionamiento fijo     | Fijo                  | Sí                    | No                    |
-| Particionamiento dinámico | Variable              | No*                   | Sí                    |
-| Paginación                | Fijo                  | Sí                    | No                    |
-| Segmentación clásica      | Variable              | No*                   | Sí                    |
+En las técnicas de particionamiento, cada proceso se almacena completo en una única partición de memoria. En cambio, la paginación y la segmentación permiten dividir el espacio de direcciones de un proceso en bloques que pueden almacenarse en diferentes zonas de la memoria física.
+
+La siguiente tabla recoge las principales diferencias entre las cuatro técnicas de asignación de memoria estudiadas.
+
+| Técnica | Tamaño de los bloques | División del proceso | Fragmentación interna | Fragmentación externa |
+| --- | --- | --- | --- | --- |
+| Particionamiento fijo | Fijo | No | Sí | No |
+| Particionamiento dinámico | Variable | No | No* | Sí |
+| Paginación | Fijo | Sí | Sí | No |
+| Segmentación clásica | Variable | Sí | No* | Sí |
 
 \* En el modelo teórico en el que los bloques de tamaño variable se ajustan exactamente al espacio solicitado.
 
